@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackToro — Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C49A5A;
+    --gold-light: #E8C98A;
+    --gold-dark: #8B6B35;
+    --black: #0D0D0D;
+    --dark: #141414;
+    --dark2: #1C1C1C;
+    --dark3: #242424;
+    --dark4: #2E2E2E;
+    --text: #F0EDE6;
+    --text-muted: #9A9590;
+    --text-dim: #5A5650;
+    --red: #E24B4A;
+    --red-dim: #3A1818;
+    --green: #4CAF7D;
+    --green-dim: #1A3028;
+    --amber: #EF9F27;
+    --amber-dim: #3A2810;
+    --blue: #5B9BD5;
+    --blue-dim: #1A2A3A;
+    --border: rgba(196,154,90,0.15);
+    --border-bright: rgba(196,154,90,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--dark);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .logo-mark::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--dark);
+  }
+
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .logo-name span { color: var(--gold); }
+
+  .topbar-center {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .live-dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .date-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(196,154,90,0.08);
+    border: 0.5px solid var(--border-bright);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    gap: 2px;
+    padding: 0 2rem;
+    background: var(--dark);
+    border-bottom: 0.5px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .nav-tab:hover { color: var(--text-muted); }
+
+  .nav-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* MAIN LAYOUT */
+  .main { padding: 1.5rem 2rem 3rem; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* OVERVIEW HERO */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-cell {
+    background: var(--dark2);
+    padding: 1.25rem 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .hero-cell:hover { background: var(--dark3); }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .hero-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .hero-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .val-red { color: var(--red); }
+  .val-green { color: var(--green); }
+  .val-gold { color: var(--gold); }
+  .val-blue { color: var(--blue); }
+  .val-amber { color: var(--amber); }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--dark2);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--border-bright); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .card-badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); }
+  .badge-blue { background: var(--blue-dim); color: var(--blue); }
+
+  /* METER */
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .meter-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 100px;
+  }
+
+  .meter-track {
+    flex: 1;
+    height: 4px;
+    background: var(--dark4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .meter-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* TIMELINE */
+  .timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid rgba(255,255,255,0.04);
+  }
+
+  .timeline-item:last-child { border-bottom: none; }
+
+  .tl-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 55px;
+    padding-top: 2px;
+  }
+
+  .tl-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .tl-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* PROBABILITY BARS */
+  .prob-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .prob-label { font-size: 11px; color: var(--text-muted); min-width: 100px; }
+
+  .prob-track {
+    flex: 1;
+    height: 20px;
+    background: var(--dark4);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .prob-fill {
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+  }
+
+  .prob-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 500;
+  }
+
+  .prob-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 12px 0;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .section-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    margin: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  .tag-red { background: var(--red-dim); color: var(--red); }
+  .tag-green { background: var(--green-dim); color: var(--green); }
+  .tag-amber { background: var(--amber-dim); color: var(--amber); }
+  .tag-blue { background: var(--blue-dim); color: var(--blue); }
+
+  /* CHART WRAPPER */
+  .chart-wrap { position: relative; height: 200px; margin-top: 8px; }
+
+  /* ASSET TABLE */
+  .asset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 0.5px solid rgba(255,255,255,0.04);
+    font-size: 12px;
+  }
+
+  .asset-row:last-child { border-bottom: none; }
+
+  .asset-name { color: var(--text-muted); min-width: 120px; }
+  .asset-val { font-family: 'DM Mono', monospace; color: var(--text); }
+  .asset-change { font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* SIGNAL PILL */
+  .signal {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  /* SENTIMENT INPUT */
+  .input-area {
+    width: 100%;
+    background: var(--dark3);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-area:focus { border-color: var(--border-bright); }
+  .input-area::placeholder { color: var(--text-dim); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 9px 20px;
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.2s;
+  }
+
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 0.5px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--border-bright); color: var(--text); }
+
+  select.dark-select {
+    background: var(--dark3);
+    border: 0.5px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* RESULT CARD */
+  .result-card {
+    background: var(--dark3);
+    border: 0.5px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .sentiment-banner-dark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    background: var(--dark4);
+    border: 0.5px solid var(--border);
+  }
+
+  .s-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* NOTE */
+  .footnote {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--border);
+    line-height: 1.6;
+  }
+
+  /* SAMPLE PILLS */
+  .sample-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .sample-pill:hover { border-color: var(--border-bright); color: var(--text-muted); }
+
+  /* CONCENTRATION BAR */
+  .conc-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .conc-label { font-size: 11px; color: var(--text-muted); min-width: 120px; }
+  .conc-track { flex: 1; height: 8px; background: var(--dark4); border-radius: 2px; overflow: hidden; }
+  .conc-fill { height: 100%; border-radius: 2px; }
+  .conc-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); min-width: 38px; text-align: right; }
+
+  /* FULL-WIDTH CARD */
+  .card-full { margin-bottom: 1rem; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media (max-width: 700px) {
+    .hero-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr; }
+    .topbar-center { display: none; }
+    .main { padding: 1rem; }
+  }
+
+  /* ANIMATION */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section.active { animation: fadeIn 0.3s ease; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--dark4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-area">
+    <div class="logo-mark"></div>
+    <div>
+      <div class="logo-name">BLACK<span>TORO</span></div>
+    </div>
+  </div>
+  <div class="topbar-center">Global Wealth Management · Command Center</div>
+  <div class="topbar-right">
+    <div class="live-dot">Live data</div>
+    <div class="date-badge">Apr 02, 2026</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" onclick="showSection('overview')">Overview</div>
+  <div class="nav-tab" onclick="showSection('markets')">Markets & Geopolitics</div>
+  <div class="nav-tab" onclick="showSection('iran')">Iran War Probabilities</div>
+  <div class="nav-tab" onclick="showSection('ewy')">$EWY South Korea</div>
+  <div class="nav-tab" onclick="showSection('sentiment')">Sentiment Analyzer</div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════ OVERVIEW ═══════════════ -->
+<div class="section active" id="section-overview">
+
+  <div class="section-header">
+    <div class="section-title">Command Center</div>
+    <div class="section-sub">All dashboards · Apr 2, 2026</div>
+  </div>
+
+  <div class="hero-grid">
+    <div class="hero-cell">
+      <div class="hero-label">S&P 500</div>
+      <div class="hero-value val-red">5,218</div>
+      <div class="hero-sub">-4.2% WTD · Geopolitical risk</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Nasdaq (from high)</div>
+      <div class="hero-value val-red">-10.1%</div>
+      <div class="hero-sub">Correction territory</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">10Y Treasury</div>
+      <div class="hero-value val-amber">4.49%</div>
+      <div class="hero-sub">Key 4.5% resistance level</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">WTI Crude</div>
+      <div class="hero-value val-red">$96</div>
+      <div class="hero-sub">+28% since Jan · Hormuz closed</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Gold</div>
+      <div class="hero-value val-gold">$3,020</div>
+      <div class="hero-sub">-3.1% post-spike · Buy dip</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">VIX</div>
+      <div class="hero-value val-amber">28.4</div>
+      <div class="hero-sub">Elevated fear</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">$EWY (S. Korea)</div>
+      <div class="hero-value val-amber">$120.98</div>
+      <div class="hero-sub">-17% 1M · +19% YTD</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Ceasefire by Jun 30</div>
+      <div class="hero-value val-red">35%</div>
+      <div class="hero-sub">Polymarket · $81.6M volume</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="cursor:pointer;" onclick="showSection('markets')">
+      <div class="card-header">
+        <div class="card-title">Markets & Geopolitics</div>
+        <span class="card-badge badge-red">Elevated risk</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Stagflation risk</div>
+        <div class="meter-track"><div class="meter-fill" style="width:82%; background:var(--red);"></div></div>
+        <div class="meter-val val-red">82%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Tech / Mag 7</div>
+        <div class="meter-track"><div class="meter-fill" style="width:70%; background:var(--blue);"></div></div>
+        <div class="meter-val val-blue">Buy</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Long Treasuries</div>
+        <div class="meter-track"><div class="meter-fill" style="width:25%; background:var(--text-dim);"></div></div>
+        <div class="meter-val" style="color:var(--text-dim);">Wait</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Gold</div>
+        <div class="meter-track"><div class="meter-fill" style="width:65%; background:var(--gold);"></div></div>
+        <div class="meter-val val-gold">Buy dip</div>
+      </div>
+      <div class="footnote" style="border:none; margin-top:8px;">→ Click to open full dashboard</div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showSection('iran')">
+      <div class="card-header">
+        <div class="card-title">Iran War Probabilities</div>
+        <span class="card-badge badge-red">Day 33</span>
+      </div>
+      <div class="prob-row">
+        <div class="prob-label">Ceasefire Apr 30</div>
+        <div class="prob-track"><div class="prob-fill" style="width:8%; background:var(--red);"><span class="prob-text">8%</span></div></div>
+        <div class="prob-pct val-red">8%</div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-label">Ceasefire Jun 30</div>
+        <div class="prob-track"><div class="prob-fill" style="width:35%; background:var(--amber);"><span class="prob-text">35%</span></div></div>
+        <div class="prob-pct val-amber">35%</div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-label">Ceasefire Dec 31</div>
+        <div class="prob-track"><div class="prob-fill" style="width:80%; background:var(--blue);"><span class="prob-text">80%</span></div></div>
+        <div class="prob-pct val-blue">80%</div>
+      </div>
+      <div class="footnote" style="border:none; margin-top:8px;">→ Click to open full dashboard</div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showSection('ewy')">
+      <div class="card-header">
+        <div class="card-title">$EWY South Korea ETF</div>
+        <span class="card-badge badge-amber">Mixed</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Structural bull</div>
+        <div class="meter-track"><div class="meter-fill" style="width:68%; background:var(--green);"></div></div>
+        <div class="meter-val val-green">68%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Tactical bear</div>
+        <div class="meter-track"><div class="meter-fill" style="width:62%; background:var(--red);"></div></div>
+        <div class="meter-val val-red">62%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Uncertainty</div>
+        <div class="meter-track"><div class="meter-fill" style="width:72%; background:var(--amber);"></div></div>
+        <div class="meter-val val-amber">72%</div>
+      </div>
+      <div class="footnote" style="border:none; margin-top:8px;">→ Click to open full dashboard</div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showSection('sentiment')">
+      <div class="card-header">
+        <div class="card-title">Sentiment Analyzer</div>
+        <span class="card-badge badge-blue">AI-powered</span>
+      </div>
+      <div style="font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:10px;">
+        Paste X posts, headlines, or any market commentary. AI classifies sentiment, extracts themes, and generates an advisor note instantly.
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="tag tag-green">Bullish detection</span>
+        <span class="tag tag-red">Bearish signals</span>
+        <span class="tag tag-amber">Risk flags</span>
+        <span class="tag tag-blue">Advisor note</span>
+      </div>
+      <div class="footnote" style="border:none; margin-top:8px;">→ Click to open analyzer</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Geopolitical conflict timeline</div>
+      <span class="card-badge badge-red">Active</span>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Jan 2026</div>
+      <div class="tl-dot" style="background:var(--red);"></div>
+      <div class="tl-text">Israel expands offensive. Iran threatens Hormuz. Popular protests crushed.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Feb 28</div>
+      <div class="tl-dot" style="background:var(--red);"></div>
+      <div class="tl-text">US-Israel launch Operation Epic Fury. Khamenei assassinated. Hormuz effectively closed. Oil hits $96+.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Mar 3</div>
+      <div class="tl-dot" style="background:var(--red);"></div>
+      <div class="tl-text">KOSPI drops 12% in one day. EWY falls -17% in the month. Iran retaliates with 90+ strikes on Israel.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Mar 17</div>
+      <div class="tl-dot" style="background:var(--amber);"></div>
+      <div class="tl-text">Ali Larijani killed. IRGC hardliners take command. New Supreme Leader Mojtaba Khamenei installed.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Mar 20</div>
+      <div class="tl-dot" style="background:var(--blue);"></div>
+      <div class="tl-text">China trade retaliation begins. Nasdaq enters correction. 10Y yield nears 4.5% resistance.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Apr 1</div>
+      <div class="tl-dot" style="background:var(--amber);"></div>
+      <div class="tl-text">Iran demands permanent guaranteed ceasefire. Back-channel talks via intermediaries resume.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MARKETS ═══════════════ -->
+<div class="section" id="section-markets">
+  <div class="section-header">
+    <div class="section-title">Markets & Geopolitics</div>
+    <div class="section-sub">Week of Mar 27, 2026</div>
+  </div>
+
+  <div class="hero-grid" style="grid-template-columns: repeat(3,1fr);">
+    <div class="hero-cell">
+      <div class="hero-label">S&P 500 WTD</div>
+      <div class="hero-value val-red">-4.2%</div>
+      <div class="hero-sub">Geopolitical selloff</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Nasdaq from high</div>
+      <div class="hero-value val-red">-10.1%</div>
+      <div class="hero-sub">Correction confirmed</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">WTI Oil</div>
+      <div class="hero-value val-red">$96</div>
+      <div class="hero-sub">+28% since Jan 2026</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Asset class outlook</div>
+        <span class="card-badge badge-amber">BlackToro view</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Tech / Mag 7</div>
+        <div class="meter-track"><div class="meter-fill" style="width:78%; background:var(--blue);"></div></div>
+        <div class="meter-val val-blue">Buy</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Gold</div>
+        <div class="meter-track"><div class="meter-fill" style="width:70%; background:var(--gold);"></div></div>
+        <div class="meter-val val-gold">Buy dip</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Crude oil</div>
+        <div class="meter-track"><div class="meter-fill" style="width:55%; background:var(--amber);"></div></div>
+        <div class="meter-val val-amber">Hold</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Long Treasuries</div>
+        <div class="meter-track"><div class="meter-fill" style="width:20%; background:var(--text-dim);"></div></div>
+        <div class="meter-val" style="color:var(--text-dim);">Wait</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Short duration</div>
+        <div class="meter-track"><div class="meter-fill" style="width:65%; background:var(--green);"></div></div>
+        <div class="meter-val val-green">Favor</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Stagflation indicators</div>
+        <span class="card-badge badge-red">Watch</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">CPI YoY (Q1 est.)</div>
+        <div class="meter-track"><div class="meter-fill" style="width:82%; background:var(--red);"></div></div>
+        <div class="meter-val val-red">4.1%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">GDP growth Q1 est.</div>
+        <div class="meter-track"><div class="meter-fill" style="width:24%; background:var(--blue);"></div></div>
+        <div class="meter-val val-blue">1.2%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">10Y yield</div>
+        <div class="meter-track"><div class="meter-fill" style="width:89%; background:var(--amber);"></div></div>
+        <div class="meter-val val-amber">4.49%</div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        10Y at 4.49% is approaching critical 4.5% technical resistance. A breakout above this level signals more pain for bondholders and validates stagflation fears reminiscent of 2022.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Market snapshot</div>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">S&P 500</div>
+      <div class="asset-val">5,218</div>
+      <div class="asset-change val-red">-4.2% WTD</div>
+      <span class="signal" style="background:var(--amber-dim); color:var(--amber);">Hold</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">Nasdaq</div>
+      <div class="asset-val">16,340</div>
+      <div class="asset-change val-red">-10.1% from high</div>
+      <span class="signal" style="background:var(--blue-dim); color:var(--blue);">Accumulate</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">10Y Treasury</div>
+      <div class="asset-val">4.49%</div>
+      <div class="asset-change val-red">+38bps MTD</div>
+      <span class="signal" style="background:var(--red-dim); color:var(--red);">Avoid duration</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">WTI Crude</div>
+      <div class="asset-val">$96/bbl</div>
+      <div class="asset-change val-red">+28% YTD</div>
+      <span class="signal" style="background:var(--amber-dim); color:var(--amber);">Hold</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">Gold</div>
+      <div class="asset-val">$3,020</div>
+      <div class="asset-change val-green">-3.1% from peak</div>
+      <span class="signal" style="background:var(--gold-dark); color:var(--gold);">Buy dip</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">VIX</div>
+      <div class="asset-val">28.4</div>
+      <div class="asset-change val-red">Elevated</div>
+      <span class="signal" style="background:var(--red-dim); color:var(--red);">Risk-off</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ IRAN ═══════════════ -->
+<div class="section" id="section-iran">
+  <div class="section-header">
+    <div class="section-title">Iran War — Conflict Probabilities</div>
+    <div class="section-sub">Polymarket · $81.6M volume · Apr 2, 2026</div>
+  </div>
+
+  <div class="hero-grid" style="grid-template-columns: repeat(4,1fr);">
+    <div class="hero-cell">
+      <div class="hero-label">Days of war</div>
+      <div class="hero-value val-red">33</div>
+      <div class="hero-sub">Since Feb 28</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Ceasefire by Apr 30</div>
+      <div class="hero-value val-red">8%</div>
+      <div class="hero-sub">Very unlikely</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Ceasefire by Jun 30</div>
+      <div class="hero-value val-amber">35%</div>
+      <div class="hero-sub">Possible w/ diplomacy</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">Ceasefire by Dec 31</div>
+      <div class="hero-value val-blue">80%</div>
+      <div class="hero-sub">Most likely by year-end</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Ceasefire probability by date</div>
+      <span class="card-badge badge-blue">Prediction market data</span>
+    </div>
+    <div class="prob-row">
+      <div class="prob-label">Apr 30, 2026</div>
+      <div class="prob-track"><div class="prob-fill" style="width:8%; background:var(--red);"><span class="prob-text">8%</span></div></div>
+      <div class="prob-pct val-red">8%</div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-label">May 31, 2026</div>
+      <div class="prob-track"><div class="prob-fill" style="width:18%; background:#D85A30;"><span class="prob-text">18%</span></div></div>
+      <div class="prob-pct val-amber">18%</div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-label">Jun 30, 2026</div>
+      <div class="prob-track"><div class="prob-fill" style="width:35%; background:var(--amber);"><span class="prob-text">35%</span></div></div>
+      <div class="prob-pct val-amber">35%</div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-label">Sep 30, 2026</div>
+      <div class="prob-track"><div class="prob-fill" style="width:60%; background:#4CAF7D;"><span class="prob-text">60%</span></div></div>
+      <div class="prob-pct val-green">60%</div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-label">Dec 31, 2026</div>
+      <div class="prob-track"><div class="prob-fill" style="width:80%; background:var(--blue);"><span class="prob-text">80%</span></div></div>
+      <div class="prob-pct val-blue">80%</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Resolution scenarios</div>
+      </div>
+      <div style="border-left: 3px solid var(--amber); padding: 10px 12px; background: rgba(239,159,39,0.05); border-radius: 0 6px 6px 0; margin-bottom: 10px;">
+        <div style="font-size:12px; font-weight:500; color:var(--amber); margin-bottom:4px;">Negotiated ceasefire — 35–55%</div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">Iran demands permanent ceasefire. Back-channel talks active. Oil at $120 could accelerate deal.</div>
+      </div>
+      <div style="border-left: 3px solid var(--red); padding: 10px 12px; background: rgba(226,75,74,0.05); border-radius: 0 6px 6px 0; margin-bottom: 10px;">
+        <div style="font-size:12px; font-weight:500; color:var(--red); margin-bottom:4px;">Protracted attrition — ~30%</div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">Iran's preferred strategy. IRGC hardliners in command. Strait stays closed into H2.</div>
+      </div>
+      <div style="border-left: 3px solid var(--blue); padding: 10px 12px; background: rgba(91,155,213,0.05); border-radius: 0 6px 6px 0;">
+        <div style="font-size:12px; font-weight:500; color:var(--blue); margin-bottom:4px;">Regime transition — ~15%</div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">Internal fractures post-Khamenei. New leadership could open diplomatic window in Q3–Q4.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Market impact by scenario</div>
+      </div>
+      <div style="font-size:11px; font-weight:500; color:var(--green); margin-bottom:8px;">If ceasefire: Q2–Q3 2026</div>
+      <div class="meter-row"><div class="meter-label">Oil (WTI)</div><div class="meter-track"><div class="meter-fill" style="width:55%; background:var(--green);"></div></div><div class="meter-val val-green">-25%</div></div>
+      <div class="meter-row"><div class="meter-label">S&P 500</div><div class="meter-track"><div class="meter-fill" style="width:70%; background:var(--blue);"></div></div><div class="meter-val val-blue">+12%</div></div>
+      <div class="divider"></div>
+      <div style="font-size:11px; font-weight:500; color:var(--red); margin-bottom:8px;">If protracted: H2 2026</div>
+      <div class="meter-row"><div class="meter-label">Oil (WTI)</div><div class="meter-track"><div class="meter-fill" style="width:85%; background:var(--red);"></div></div><div class="meter-val val-red">>$115</div></div>
+      <div class="meter-row"><div class="meter-label">S&P 500</div><div class="meter-track"><div class="meter-fill" style="width:30%; background:var(--red);"></div></div><div class="meter-val val-red">-17%</div></div>
+      <div class="meter-row"><div class="meter-label">Gold</div><div class="meter-track"><div class="meter-fill" style="width:75%; background:var(--gold);"></div></div><div class="meter-val val-gold">>$3,400</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EWY ═══════════════ -->
+<div class="section" id="section-ewy">
+  <div class="section-header">
+    <div class="section-title">$EWY — South Korea ETF</div>
+    <div class="section-sub">iShares MSCI South Korea · Apr 2, 2026</div>
+  </div>
+
+  <div class="hero-grid" style="grid-template-columns: repeat(3,1fr);">
+    <div class="hero-cell">
+      <div class="hero-label">Last price</div>
+      <div class="hero-value val-amber">$120.98</div>
+      <div class="hero-sub">52W: $49 – $151</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">YTD return</div>
+      <div class="hero-value val-green">+19.33%</div>
+      <div class="hero-sub">Best ETF 2026 YTD</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">1M drawdown</div>
+      <div class="hero-value val-red">-16.98%</div>
+      <div class="hero-sub">Iran war / tariff hit</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Sentiment breakdown</div>
+        <span class="card-badge badge-amber">Mixed</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Structural bull</div>
+        <div class="meter-track"><div class="meter-fill" style="width:68%; background:var(--green);"></div></div>
+        <div class="meter-val val-green">68%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Tactical bear</div>
+        <div class="meter-track"><div class="meter-fill" style="width:62%; background:var(--red);"></div></div>
+        <div class="meter-val val-red">62%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">Uncertainty</div>
+        <div class="meter-track"><div class="meter-fill" style="width:72%; background:var(--amber);"></div></div>
+        <div class="meter-val val-amber">72%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">AI Score (Danelfin)</div>
+        <div class="meter-track"><div class="meter-fill" style="width:80%; background:var(--blue);"></div></div>
+        <div class="meter-val val-blue">8/10</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Portfolio concentration</div>
+        <span class="card-badge badge-red">High risk</span>
+      </div>
+      <div class="conc-row"><div class="conc-label">Samsung Electronics</div><div class="conc-track"><div class="conc-fill" style="width:100%; background:var(--blue);"></div></div><div class="conc-val">~25%</div></div>
+      <div class="conc-row"><div class="conc-label">SK Hynix</div><div class="conc-track"><div class="conc-fill" style="width:84%; background:var(--blue);"></div></div><div class="conc-val">~20%</div></div>
+      <div class="conc-row"><div class="conc-label">Hyundai Motor</div><div class="conc-track"><div class="conc-fill" style="width:13%; background:var(--text-dim);"></div></div><div class="conc-val">3.2%</div></div>
+      <div class="conc-row"><div class="conc-label">Technology sector</div><div class="conc-track"><div class="conc-fill" style="width:99%; background:var(--gold);"></div></div><div class="conc-val">49.7%</div></div>
+      <div class="conc-row"><div class="conc-label">Industrials</div><div class="conc-track"><div class="conc-fill" style="width:38%; background:var(--text-dim);"></div></div><div class="conc-val">19.0%</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Key catalysts & risk flags</div></div>
+    <div class="asset-row">
+      <div class="asset-name">Apr 9 — Bank of Korea</div>
+      <div style="font-size:11px; color:var(--text-muted); flex:1; padding:0 10px;">Rate decision. Holding at 2.50%. Cut = KOSPI rally.</div>
+      <span class="signal" style="background:var(--amber-dim); color:var(--amber);">Watch</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">Q1 Samsung earnings</div>
+      <div style="font-size:11px; color:var(--text-muted); flex:1; padding:0 10px;">HBM memory margins will determine near-term direction.</div>
+      <span class="signal" style="background:var(--blue-dim); color:var(--blue);">Apr–May</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">Iran ceasefire</div>
+      <div style="font-size:11px; color:var(--text-muted); flex:1; padding:0 10px;">Korea major LNG importer. Resolution = strong relief rally.</div>
+      <span class="signal" style="background:var(--green-dim); color:var(--green);">Bull trigger</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">Trump 25% tariffs</div>
+      <div style="font-size:11px; color:var(--text-muted); flex:1; padding:0 10px;">Autos, pharma, lumber. Korea racing to pass trade bill.</div>
+      <span class="signal" style="background:var(--red-dim); color:var(--red);">Bear risk</span>
+    </div>
+    <div class="asset-row">
+      <div class="asset-name">KRW weakness</div>
+      <div style="font-size:11px; color:var(--text-muted); flex:1; padding:0 10px;">Currency drag reduces USD returns persistently.</div>
+      <span class="signal" style="background:var(--red-dim); color:var(--red);">Bear risk</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SENTIMENT ANALYZER ═══════════════ -->
+<div class="section" id="section-sentiment">
+  <div class="section-header">
+    <div class="section-title">Market Sentiment Analyzer</div>
+    <div class="section-sub">AI-powered · Paste any market content</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Content to analyze</div>
+    <textarea class="input-area" id="sentimentInput" placeholder="Paste X posts, news headlines, or any market commentary here..."></textarea>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+      <select class="dark-select" id="focusSelect">
+        <option value="general">All markets</option>
+        <option value="equities">Equities</option>
+        <option value="oil">Oil / energy</option>
+        <option value="rates">Rates / bonds</option>
+        <option value="gold">Gold</option>
+        <option value="korea">South Korea / $EWY</option>
+      </select>
+      <button class="btn-gold" id="analyzeBtn" onclick="runAnalysis()">Analyze ↗</button>
+      <button class="btn-ghost" onclick="document.getElementById('sentimentInput').value=''; document.getElementById('analysisResult').innerHTML='';">Clear</button>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+      <span style="font-size:11px; color:var(--text-dim); align-self:center;">Samples:</span>
+      <button class="sample-pill" onclick="loadS(0)">Bearish macro</button>
+      <button class="sample-pill" onclick="loadS(1)">Bullish tech</button>
+      <button class="sample-pill" onclick="loadS(2)">Iran / oil</button>
+      <button class="sample-pill" onclick="loadS(3)">$EWY Korea</button>
+    </div>
+  </div>
+
+  <div id="analysisResult"></div>
+</div>
+
+</div><!-- end main -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SAMPLES = [
+  "$SPY breaking down. 10Y at 4.5%, stagflation fears are real. Nobody buying this dip. This feels like 2022 all over again.",
+  "Mag 7 finally looking attractive after this selloff. MSFT and GOOGL at reasonable valuations. If Hormuz reopens in Q2 this is the buying opp of the year.",
+  "Hormuz still shut. Qatar warning of force majeure. $USO up 3%. If Houthis reopen Red Sea attacks we go to $120 fast. Energy is the only hedge right now.",
+  "$EWY bouncing off lows. Samsung earnings coming. 48% EPS growth forecast for Korean stocks. AI memory demand structural. Wait for Bank of Korea Apr 9 before adding."
+];
+
+function loadS(i) {
+  document.getElementById('sentimentInput').value = SAMPLES[i];
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  const tabs = ['overview','markets','iran','ewy','sentiment'];
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+
+async function runAnalysis() {
+  const text = document.getElementById('sentimentInput').value.trim();
+  if (!text) return;
+  const focus = document.getElementById('focusSelect').value;
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = 'Analyzing...';
+  document.getElementById('analysisResult').innerHTML = `<div style="text-align:center; padding:2rem; color:var(--text-muted); font-size:13px;">Running AI analysis...</div>`;
+
+  const focusMap = { general:'all financial markets', equities:'equities', oil:'oil and energy', rates:'interest rates and bonds', gold:'gold and precious metals', korea:'South Korean equities and $EWY ETF' };
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 900,
+        system: `You are a senior analyst at BlackToro Global Wealth Management. Analyze market content for investment sentiment. Respond ONLY with valid JSON, no markdown, no preamble:
+{"sentiment":"bullish"|"bearish"|"neutral"|"mixed","confidence":0-100,"bullish_score":0-100,"bearish_score":0-100,"uncertainty_score":0-100,"summary":"2-3 sentence analysis","key_themes":["theme1","theme2","theme3"],"asset_signals":[{"asset":"name","signal":"bullish"|"bearish"|"neutral","note":"brief"}],"risk_flags":["flag1","flag2"],"advisor_note":"1 sentence actionable insight"}`,
+        messages: [{ role: 'user', content: `Analyze for ${focusMap[focus]} sentiment:\n\n"${text}"` }]
+      })
+    });
+    const data = await res.json();
+    const r = JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+    renderResult(r, text);
+  } catch(e) {
+    document.getElementById('analysisResult').innerHTML = `<div style="color:var(--red); font-size:13px; padding:1rem;">Analysis failed. Please try again.</div>`;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Analyze ↗';
+}
+
+function renderResult(r, text) {
+  const colors = { bullish:['var(--green)','rgba(76,175,125,0.15)'], bearish:['var(--red)','rgba(226,75,74,0.15)'], neutral:['var(--blue)','rgba(91,155,213,0.15)'], mixed:['var(--amber)','rgba(239,159,39,0.15)'] };
+  const [col, bg] = colors[r.sentiment] || colors.neutral;
+  const preview = text.length > 80 ? text.slice(0,80)+'...' : text;
+
+  const assetH = (r.asset_signals||[]).map(a => {
+    const c = a.signal==='bullish'?'var(--green)':a.signal==='bearish'?'var(--red)':'var(--blue)';
+    const bg2 = a.signal==='bullish'?'var(--green-dim)':a.signal==='bearish'?'var(--red-dim)':'var(--blue-dim)';
+    return `<span style="font-size:10px; padding:3px 9px; border-radius:99px; background:${bg2}; color:${c}; margin:2px; display:inline-block;">${a.asset} — ${a.signal}</span>`;
+  }).join('');
+
+  const themeH = (r.key_themes||[]).map(t =>
+    `<span style="font-size:10px; padding:3px 9px; border-radius:99px; background:var(--blue-dim); color:var(--blue); margin:2px; display:inline-block;">${t}</span>`
+  ).join('');
+
+  const riskH = (r.risk_flags||[]).map(f =>
+    `<span style="font-size:10px; padding:3px 9px; border-radius:99px; background:var(--red-dim); color:var(--red); margin:2px; display:inline-block;">${f}</span>`
+  ).join('');
+
+  document.getElementById('analysisResult').innerHTML = `
+    <div class="result-card">
+      <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; background:${bg}; border-radius:6px; margin-bottom:1rem; border: 0.5px solid ${col}33;">
+        <div class="s-circle" style="background:${col}; color:var(--black);">${r.sentiment[0].toUpperCase()}</div>
+        <div>
+          <div style="font-size:14px; font-weight:500; color:${col}; font-family:'Playfair Display',serif;">${r.sentiment.charAt(0).toUpperCase()+r.sentiment.slice(1)} sentiment <span style="font-size:11px; font-family:'DM Sans',sans-serif; padding:2px 8px; background:rgba(255,255,255,0.08); border-radius:99px; margin-left:6px;">Confidence: ${Math.round(r.confidence)}%</span></div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">${preview}</div>
+        </div>
+      </div>
+      <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:8px;">Sentiment scores</div>
+      <div class="meter-row"><div class="meter-label">Bullish signal</div><div class="meter-track"><div class="meter-fill" style="width:${r.bullish_score}%; background:var(--green);"></div></div><div class="meter-val val-green">${Math.round(r.bullish_score)}%</div></div>
+      <div class="meter-row"><div class="meter-label">Bearish signal</div><div class="meter-track"><div class="meter-fill" style="width:${r.bearish_score}%; background:var(--red);"></div></div><div class="meter-val val-red">${Math.round(r.bearish_score)}%</div></div>
+      <div class="meter-row"><div class="meter-label">Uncertainty</div><div class="meter-track"><div class="meter-fill" style="width:${r.uncertainty_score}%; background:var(--amber);"></div></div><div class="meter-val val-amber">${Math.round(r.uncertainty_score)}%</div></div>
+      <div class="divider"></div>
+      <div style="font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:12px;">${r.summary}</div>
+      ${assetH ? `<div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:6px;">Asset signals</div><div style="margin-bottom:10px;">${assetH}</div>` : ''}
+      ${themeH ? `<div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:6px;">Key themes</div><div style="margin-bottom:10px;">${themeH}</div>` : ''}
+      ${riskH ? `<div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:6px;">Risk flags</div><div style="margin-bottom:10px;">${riskH}</div>` : ''}
+      ${r.advisor_note ? `<div style="background:var(--dark4); border-radius:6px; padding:10px 14px; border-left:3px solid var(--gold);"><div style="font-size:10px; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); margin-bottom:4px;">Advisor note</div><div style="font-size:12px; color:var(--text-muted); line-height:1.6;">${r.advisor_note}</div></div>` : ''}
+      <div class="footnote">⚠️ AI-generated analysis. Requires human review before use in client communications or investment decisions.</div>
+    </div>`;
+}
+</script>
+</body>
+</html>
